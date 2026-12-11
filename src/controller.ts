@@ -1,24 +1,35 @@
-import { moveSnake, getSpeed, statusGameOver } from "./model";
+import { moveSnake, getSpeed, statusGameOver, getStartDirection } from "./model";
 
 const btn_up = document.querySelector(".btn-up");
 const btn_left = document.querySelector(".btn-left");
 const btn_right = document.querySelector(".btn-right");
 const btn_down = document.querySelector(".btn-down");
 let interval:NodeJS.Timer;
+// The direction used at the next move. The start direction is chosen at the first move,
+// when the model has placed the snake's head
+let direction = "";
 
 startGame();
 
 function startGame() {
-    const directions = ["NORTH", "SOUTH", "WEST", "EAST"];
-    const startRetning = directions[Math.floor(Math.random() * 4)];
-    interval = setInterval(() => moveSnake(startRetning), 500);
+    interval = setInterval(step, 500);
 }
 
-// Restarts the interval with a new direction and the current speed
-export function changeDir(direction:string) {
+function step() {
+    if(direction === "") direction = getStartDirection();
+    moveSnake(direction);
+}
+
+// Only stores the direction, so key presses do not restart (and delay) the interval
+export function changeDir(newDirection:string) {
+    direction = newDirection;
+}
+
+// Restarts the interval with the current speed
+export function updateSpeed() {
     if(!statusGameOver()) {
         clearInterval(interval);
-        interval = setInterval(() => moveSnake(direction), getSpeed());
+        interval = setInterval(step, getSpeed());
     }
 }
 

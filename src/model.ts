@@ -1,5 +1,5 @@
 import { showSnakePart, removeSnakePart, showTreasure, showScore, gameOver } from "./view";
-import { stopTheSnake, changeDir } from "./controller";
+import { stopTheSnake, updateSpeed } from "./controller";
 
 const snake: ([number, number][]) = [];
 const treasures: [number, number, string][] = [];
@@ -30,6 +30,15 @@ function createSnakeHead(noRows:number, noCols:number) : [number, number] {
     let row = Math.floor(Math.random() * noRows);
     let col = Math.floor(Math.random() * noCols);
     return [row, col];
+}
+
+// Returns a random direction that does not take the head straight out of the board
+export function getStartDirection() {
+    const [row, col] = snake[0];
+    const directions = ["NORTH", "SOUTH", "WEST", "EAST"].filter(dir =>
+        (dir === "NORTH" && row > 0) || (dir === "SOUTH" && row < noRows - 1) ||
+        (dir === "WEST" && col > 0) || (dir === "EAST" && col < noCols - 1));
+    return directions[Math.floor(Math.random() * directions.length)];
 }
 
 // Places a treasure on a random cell that is not covered by the snake or another treasure
@@ -110,7 +119,7 @@ function treasureControl(headRow:number, headCol:number,
     createAndShowTreasure(eaten[2]);
     speed-=20;
     updateScore();
-    changeDir(snakeDir);
+    updateSpeed();
 }
 
 export function updateScore() {
