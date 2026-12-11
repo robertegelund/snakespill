@@ -5,6 +5,7 @@ const snake: ([number, number][]) = [];
 const treasures: [number, number, string][] = [];
 let score = 0;
 let speed = 500;
+const minSpeed = 100; // ms between moves at the highest speed
 let isGameOver = false;
 
 const noRows = 12; const noCols = 12;
@@ -117,7 +118,7 @@ function treasureControl(headRow:number, headCol:number,
     snake.push([backRow, backCol]);
     showSnakePart(backRow, backCol, "");
     createAndShowTreasure(eaten[2]);
-    speed-=20;
+    speed = Math.max(speed - 20, minSpeed);
     updateScore();
     updateSpeed();
 }
