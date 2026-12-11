@@ -32,9 +32,21 @@ function createSnakeHead(noRows:number, noCols:number) : [number, number] {
     return [row, col];
 }
 
+// Places a treasure on a random cell that is not covered by the snake or another treasure
 function createAndShowTreasure(color:string) {
-    let row = Math.floor(Math.random() * noRows);
-    let col = Math.floor(Math.random() * noCols);
+    const isTaken = (row:number, col:number) =>
+        snake.some(part => part[0] === row && part[1] === col) ||
+        treasures.some(treasure => treasure[0] === row && treasure[1] === col);
+
+    const freeCells: [number, number][] = [];
+    for(let row=0; row < noRows; row++) {
+        for(let col=0; col < noCols; col++) {
+            if(!isTaken(row, col)) freeCells.push([row, col]);
+        }
+    }
+    if(freeCells.length === 0) return;
+
+    const [row, col] = freeCells[Math.floor(Math.random() * freeCells.length)];
     treasures.push([row, col, color]);
     showTreasure(row, col, color);
 }
@@ -86,18 +98,17 @@ function headCrashControl() {
 
 function treasureControl(headRow:number, headCol:number, 
                          backRow:number, backCol:number) {
-    treasures.forEach(treasure => {
-        if(treasure[0] === headRow && treasure[1] === headCol) {
-            snake.push([backRow, backCol]);
-            showSnakePart(backRow, backCol, "");
-            if(treasure[2] === "blue") createAndShowTreasure("blue");
-            else if(treasure[2] === "red") createAndShowTreasure("red");
-            else if(treasure[2] === "green") createAndShowTreasure("green");
-            speed-=20;
-            updateScore();
-            changeSpeed(snakeDir);
-        }
-    })
+    const index = treasures.findIndex(treasure => treasure[0] === headRow && treasure[1] === headCol);
+    if(index === -1) return;
+
+    // The eaten treasure is removed so the same cell cannot be eaten again
+    const [eaten] = treasures.splice(index, 1);
+    snake.push([backRow, backCol]);
+    showSnakePart(backRow, backCol, "");
+    createAndShowTreasure(eaten[2]);
+    speed-=20;
+    updateScore();
+    changeSpeed(snakeDir);
 }
 
 export function updateScore() {
