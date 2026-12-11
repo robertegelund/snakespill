@@ -14,14 +14,8 @@ function startGame() {
     interval = setInterval(() => moveSnake(startRetning), 500);
 }
 
-export function changeSpeed(direction:string) {
-    if(!statusGameOver()) {
-        clearInterval(interval);
-        interval = setInterval(() => moveSnake(direction), getSpeed());
-    }
-}
-
-function changeDir(direction:string) {
+// Restarts the interval with a new direction and the current speed
+export function changeDir(direction:string) {
     if(!statusGameOver()) {
         clearInterval(interval);
         interval = setInterval(() => moveSnake(direction), getSpeed());

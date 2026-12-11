@@ -1,5 +1,5 @@
 import { showSnakePart, removeSnakePart, showTreasure, showScore, gameOver } from "./view";
-import { stopTheSnake, changeSpeed } from "./controller";
+import { stopTheSnake, changeDir } from "./controller";
 
 const snake: ([number, number][]) = [];
 const treasures: [number, number, string][] = [];
@@ -7,7 +7,7 @@ let score = 0;
 let speed = 500;
 let isGameOver = false;
 
-const noRows = 12; const noCols = 12; const noTreasures = 9;
+const noRows = 12; const noCols = 12;
 let snakeDir = ""; let prevSnakeDir = "";
 const opposite: { [dir: string]: string } = { NORTH: "SOUTH", SOUTH: "NORTH", EAST: "WEST", WEST: "EAST" };
 
@@ -52,7 +52,7 @@ function createAndShowTreasure(color:string) {
 }
 
 export function moveSnake(dir:string) {
-    let length = snake!.length; 
+    let length = snake.length;
     let head = snake[0]; let back = snake[length-1]
 
     let headRow = head[0]; let headCol = head[1];
@@ -81,18 +81,20 @@ export function moveSnake(dir:string) {
     // Important that the former front part is drawn as X instead of O
     if(snake.length > 1) showSnakePart(snake[1][0], snake[1][1], "");
    
-    headCrashControl();
+    if(headCrashControl()) return;
     treasureControl(headRow, headCol, backRow, backCol);
     prevSnakeDir = snakeDir;
 }
 
 
+// Returns true (and ends the game) if the head has hit the snake's own body
 function headCrashControl() {
-    snake.forEach(part => {
-        if(part[0] === snake[0][0] && part[1] === snake[0][1] && snake.indexOf(part) != 0) {
-            stopTheSnake(); gameOver(); isGameOver = true;
-        }
-    })
+    const [headRow, headCol] = snake[0];
+    const crashed = snake.slice(1).some(part => part[0] === headRow && part[1] === headCol);
+    if(crashed) {
+        stopTheSnake(); gameOver(); isGameOver = true;
+    }
+    return crashed;
 }
 
 
@@ -108,7 +110,7 @@ function treasureControl(headRow:number, headCol:number,
     createAndShowTreasure(eaten[2]);
     speed-=20;
     updateScore();
-    changeSpeed(snakeDir);
+    changeDir(snakeDir);
 }
 
 export function updateScore() {
