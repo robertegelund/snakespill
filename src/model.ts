@@ -60,7 +60,7 @@ export function moveSnake(dir:string) {
     let bakreDel = snake.pop(); snake.unshift(bakreDel!);
 
     if(back[0] === noRows || back[1] === noCols || back[0] === -1 || back[1] === -1) {
-        stopTheSnake(); gameOver(); return;
+        stopTheSnake(); gameOver(); isGameOver = true; return;
     }
 
     removeSnakePart(backRow, backCol);
