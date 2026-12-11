@@ -9,6 +9,7 @@ let isGameOver = false;
 
 const noRows = 12; const noCols = 12; const noTreasures = 9;
 let snakeDir = ""; let prevSnakeDir = "";
+const opposite: { [dir: string]: string } = { NORTH: "SOUTH", SOUTH: "NORTH", EAST: "WEST", WEST: "EAST" };
 
 // Create and shows the snakehead
 const headPos = createSnakeHead(noRows, noCols);
@@ -45,15 +46,14 @@ export function moveSnake(dir:string) {
     let headRow = head[0]; let headCol = head[1];
     let backRow = back[0]; let backCol = back[1];
 
-    if(prevSnakeDir !== "SOUTH" && dir === "NORTH") {
-        snakeDir = "NORTH"; headRow--;
-    } else if(prevSnakeDir !== "NORTH" && dir === "SOUTH") {
-        snakeDir = "SOUTH"; headRow++;
-    } else if(prevSnakeDir !== "WEST" && dir === "EAST") {
-        snakeDir = "EAST"; headCol++;
-    } else if(prevSnakeDir !== "EAST" && dir === "WEST") {
-        snakeDir = "WEST"; headCol--;
-    }
+    // A 180 degree turn is ignored: the snake keeps its previous direction
+    if(dir === opposite[prevSnakeDir]) dir = prevSnakeDir;
+    snakeDir = dir;
+
+    if(dir === "NORTH") headRow--;
+    else if(dir === "SOUTH") headRow++;
+    else if(dir === "EAST") headCol++;
+    else if(dir === "WEST") headCol--;
 
     // Update the snake's back position, deletes it and moves it in front
     back[0] = headRow; back[1] = headCol;
